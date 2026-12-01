@@ -1,7 +1,9 @@
 # À déposer dans le dépôt GitHub sous : .github/workflows/biblio.yml
-# La page est regénérée et publiée sur GitHub Pages à chaque mise à jour
-# du fichier .bib (poussé par le script de synchronisation Zotero) et à
-# chaque modification du générateur.
+# Le site est publié sur GitHub Pages :
+#   - publications.html est regénérée à partir du .bib ;
+#   - index.html et assets/ (pages écrites à la main) sont copiés tels quels.
+# Déclenchement : mise à jour du .bib (poussé par sync_bib.sh), du générateur,
+# ou de n'importe quelle page / feuille de style du site.
 
 name: Bibliographie HTML
 
@@ -11,6 +13,8 @@ on:
     paths:
       - "**/*.bib"
       - "gen_biblio_html.py"
+      - "*.html"
+      - "assets/**"
       - ".github/workflows/biblio.yml"
   workflow_dispatch: {}      # permet aussi un lancement manuel
 
@@ -39,9 +43,14 @@ jobs:
       - name: Génération de la page
         run: |
           python gen_biblio_html.py Publications_ALH_BetterBibLaTex.bib \
-            -o _site/index.html \
+            -o _site/publications.html \
             --goatcounter alainlhostis \
             --titre "Publications of Alain L'Hostis"
+
+      - name: Copie des pages écrites à la main
+        run: |
+          cp *.html _site/
+          cp -r assets _site/
 
       - uses: actions/upload-pages-artifact@v3
         with:

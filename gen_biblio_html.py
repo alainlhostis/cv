@@ -15,8 +15,11 @@ Reproduit la logique de bibliographie.tex du projet Overleaf :
 
 Utilisation :
     pip install "bibtexparser==1.4.1" pylatexenc
-    python gen_biblio_html.py Publications_ALH_BetterBibLaTex.bib -o index.html \
+    python gen_biblio_html.py Publications_ALH_BetterBibLaTex.bib -o publications.html \
         --goatcounter alainlhostis
+
+La feuille de style est partagee avec les autres pages du site :
+assets/style.css (liee, non integree a la page).
 """
 
 import argparse
@@ -320,37 +323,6 @@ def venue(e):
 # ---------------------------------------------------------------------------
 # Génération HTML
 # ---------------------------------------------------------------------------
-CSS = """
-:root { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-        color: #1f2937; background: #f8fafc; line-height: 1.5; }
-body { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
-header h1 { font-size: 1.6rem; margin-bottom: 0.2rem; }
-.meta { color: #6b7280; font-size: 0.85rem; margin-bottom: 1rem; }
-nav { position: sticky; top: 0; background: #f8fafc; padding: 0.5rem 0;
-      border-bottom: 1px solid #e5e7eb; margin-bottom: 1.5rem; z-index: 10; }
-nav a { display: inline-block; margin: 0.15rem 0.35rem 0.15rem 0; padding: 0.15rem 0.6rem;
-        background: #eef2ff; color: #3730a3; border-radius: 999px;
-        font-size: 0.78rem; text-decoration: none; }
-nav a small { color: #6366f1; }
-section h2 { font-size: 1.15rem; border-bottom: 2px solid #c7d2fe;
-             padding-bottom: 0.25rem; margin-top: 2.2rem; }
-ol { list-style: none; padding-left: 0; }
-li { padding: 0.45rem 0; border-bottom: 1px dotted #e5e7eb; }
-.code { display: inline-block; min-width: 4.2em; font-family: ui-monospace, monospace;
-        font-size: 0.78rem; color: #374151; background: #f3f4f6;
-        border-radius: 4px; padding: 0 0.35rem; margin-right: 0.35rem; }
-.me { font-weight: 600; color: #0a7d33; }
-em.journal { font-style: italic; }
-.badge { display: inline-block; margin-left: 0.3rem; padding: 0.05rem 0.55rem;
-         border-radius: 999px; font-size: 0.72rem; text-decoration: none;
-         font-weight: 600; }
-.hal { background: #fff1e5; color: #b45309; border: 1px solid #fdba74; }
-.zenodo { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; }
-.doi { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; }
-footer { margin-top: 3rem; color: #9ca3af; font-size: 0.78rem; }
-"""
-
-
 def notice_html(code, numero, e):
     auteurs = references_auteurs(e)
     annee = annee_notice(e)
@@ -425,25 +397,35 @@ def construire_page(entrees, titre_page, goatcounter=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@@TITRE@@</title>
-<style>@@CSS@@</style>
+<link rel="stylesheet" href="assets/style.css">
 @@ANALYTICS@@
 </head>
 <body>
+<div class="layout">
+<aside class="sidebar">
+<nav class="site-nav">
+<a href="index.html">Alain L'Hostis</a>
+<a href="publications.html" aria-current="page">Publications</a>
+</nav>
+<img class="photo" src="assets/photo.jpg" alt="Alain L'Hostis" onerror="this.remove()">
+</aside>
+<main>
 <header>
 <h1>@@TITRE@@</h1>
 <p class="meta">@@META@@</p>
 </header>
-<nav>@@NAV@@</nav>
+<nav class="cats">@@NAV@@</nav>
 @@SECTIONS@@
 <footer>Page générée automatiquement à partir du fichier .bib
 (Zotero &ndash; Better BibLaTeX). Dernière mise à jour : @@DATE@@.@@COMPTEUR@@</footer>
+</main>
+</div>
 </body>
 </html>
 """
     meta = "%d publications et productions." % len(entrees)
     analytics, compteur = bloc_goatcounter(goatcounter)
     page = (page.replace("@@TITRE@@", html.escape(titre_page))
-                .replace("@@CSS@@", CSS)
                 .replace("@@META@@", meta)
                 .replace("@@NAV@@", "".join(nav))
                 .replace("@@SECTIONS@@", "\n".join(sections))
@@ -480,7 +462,7 @@ def charger_bib(chemin):
 def main():
     p = argparse.ArgumentParser(description="Bibliographie .bib -> page HTML")
     p.add_argument("bib", help="fichier .bib exporté par Better BibLaTeX")
-    p.add_argument("-o", "--output", default="index.html", help="fichier HTML de sortie")
+    p.add_argument("-o", "--output", default="publications.html", help="fichier HTML de sortie")
     p.add_argument("--titre", default="Publications", help="titre de la page")
     p.add_argument("--goatcounter", default=os.environ.get("GOATCOUNTER_CODE", ""),
                    help="code de site GoatCounter (ex. alainlhostis) ; "
