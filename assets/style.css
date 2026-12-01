@@ -77,3 +77,8 @@ em.journal { font-style: italic; }
 .hal { background: #fff1e5; color: #b45309; border: 1px solid #fdba74; }
 .zenodo { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; }
 .doi { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; }
+
+/* Entrée ciblée par un lien (publications.html#ACL33) : surlignée */
+ol li:target { background: #eef2ff; border-radius: 6px; padding-left: 0.5rem;
+               padding-right: 0.5rem; }
+ol li { scroll-margin-top: 4rem; }

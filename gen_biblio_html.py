@@ -336,8 +336,8 @@ def notice_html(code, numero, e):
     ref = "%s. %d. <em>%s</em>." % (auteurs, annee, html.escape(titre))
     if v:
         ref += " " + v + "."
-    return ('<li><span class="code">%s%d</span>%s%s</li>'
-            % (code, numero, ref, badges))
+    return ('<li id="%s%d"><span class="code">%s%d</span>%s%s</li>'
+            % (code, numero, code, numero, ref, badges))
 
 
 def bloc_goatcounter(code):
